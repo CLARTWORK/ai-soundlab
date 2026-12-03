@@ -545,25 +545,27 @@ async function fileURL(id,kind,at){const k=id+'.'+kind+'.'+at;if(FILES.has(k))re
 // 학생 화면: 내 주문에 붙은 노래와 그림 받아 오기
 let MINE=null,mineOnce=false,ERR={song:'',img:''};
 const SONGS=['song1','song2'],IMGS=['img1','img2','img3'];
+// 도착한 노래 번호들. 한 곡만 오면 번호 없이 '노래'라고만 부르고, 고르는 칸도 없앤다.
+const songIds=(m=MINE)=>m?SONGS.filter(k=>m.files?.[k]||safe(m[k])).map(k=>k.slice(4)):[];
 async function mine(){if(!S.sid||TEACH())return;let m;
  try{m=SEND_URL?(await(await fetch(SEND_URL+'?id='+encodeURIComponent(S.sid))).json()).item:boxGet().find(x=>x.id===S.sid)}catch(e){return}
  m=m||null;if(m&&!SEND_URL){m={...m,files:Object.fromEntries(Object.entries(m.files||{}).map(([k,v])=>[k,v.at||v]))}}
  const old=MINE,was=JSON.stringify(old);MINE=m;if(was===JSON.stringify(m))return;
  if(mineOnce&&m){const nu=k=>m.files?.[k]&&m.files[k]!==old?.files?.[k];
   if(SONGS.some(nu)||(safe(m.song1)&&m.song1!==old?.song1))toast('노래가 도착했어요!');else if(IMGS.some(nu)||(safe(m.imgLink)&&m.imgLink!==old?.imgLink))toast('그림이 도착했어요!')}
- mineOnce=true;live();loadImgs()}
+ mineOnce=true;songIds(old).length!==songIds(m).length?render(1):live();loadImgs()}
 // 그림은 도착하면 바로 받아 와서 작게 보여 준다
 const IMGST={};
 function loadImgs(){IMGS.forEach(k=>{const at=MINE?.files?.[k],key=k+at;if(!at||IMGST[key])return;IMGST[key]='loading';
  fileURL(S.sid,k,at).then(u=>{IMGST[key]=u;live()}).catch(()=>{IMGST[key]='error';live()})})}
 // 노래는 화면 아래 재생 막대에서 튼다. 화면이 다시 그려져도 끊기지 않는다.
-async function play(kind){const at=MINE?.files?.[kind];if(!at)return;const n=kind==='song1'?'①':'②',PL=document.getElementById('player'),AU=document.getElementById('au'),PT=document.getElementById('pl-t');
- PL.hidden=false;AU.pause();PT.textContent=`노래 ${n} 불러오는 중… 조금만 기다려요`;
- try{AU.src=await fileURL(S.sid,kind,at);PT.textContent=`노래 ${n}`;AU.play().catch(()=>{})}catch(e){PT.textContent=`노래 ${n}을(를) 불러오지 못했어요. 듣기 버튼을 다시 눌러 주세요.`}}
+async function play(kind){const at=MINE?.files?.[kind];if(!at)return;const n=songIds().length>1?(kind==='song1'?' ①':' ②'):'',PL=document.getElementById('player'),AU=document.getElementById('au'),PT=document.getElementById('pl-t');
+ PL.hidden=false;AU.pause();PT.textContent=`노래${n} 불러오는 중… 조금만 기다려요`;
+ try{AU.src=await fileURL(S.sid,kind,at);PT.textContent=`노래${n}`;AU.play().catch(()=>{})}catch(e){PT.textContent=`노래${n}를 불러오지 못했어요. 듣기 버튼을 다시 눌러 주세요.`}}
 function got(){const m=MINE,f=m?.files||{},ln=m?[safe(m.song1),safe(m.song2)]:[],any=SONGS.some(k=>f[k])||ln.some(Boolean);
  const err=ERR.song?`<p class="hint warn">${ERR.song} <button class="x" data-act="send">다시 보내기</button></p>`:'';
  if(!any)return err+(S.sent?`<p class="hint">${T('선생님이 노래를 만들고 있어. 다 되면 여기에 듣기 버튼이 생겨.','선생님이 노래를 만들고 있어. 다 되면 여기에 듣기 버튼이 생겨.','곡을 생성하는 중이에요. 완성되면 여기에 듣기 버튼이 생겨요.')} <button class="x" data-act="check">지금 확인하기</button></p>`:'');
- return err+`<div class="got"><b>노래가 도착했어요!</b><span>이어폰을 끼고 들어 봐${T('','','요')}</span><div class="row">${SONGS.map((k,i)=>f[k]?`<button class="btn" data-play="${k}">▶ 노래 ${'①②'[i]} 듣기</button>`:ln[i]?`<a class="btn" href="${esc(ln[i])}" target="_blank" rel="noopener">▶ 노래 ${'①②'[i]} 듣기 (새 창)</a>`:'').join('')}</div>${m.re?'<p class="hint">고친 주문으로 선생님이 다시 만들고 있어요. 새 노래가 오면 듣기 버튼이 새 노래로 바뀌어요. <button class="x" data-act="check">지금 확인하기</button></p>':''}</div>`}
+ return err+`<div class="got"><b>노래가 도착했어요!</b><span>이어폰을 끼고 들어 봐${T('','','요')}</span><div class="row">${SONGS.map((k,i)=>{const n=songIds().length>1?'①②'[i]+' ':'';return f[k]?`<button class="btn" data-play="${k}">▶ 노래 ${n}듣기</button>`:ln[i]?`<a class="btn" href="${esc(ln[i])}" target="_blank" rel="noopener">▶ 노래 ${n}듣기 (새 창)</a>`:''}).join('')}</div>${m.re?'<p class="hint">고친 주문으로 선생님이 다시 만들고 있어요. 새 노래가 오면 듣기 버튼이 새 노래로 바뀌어요. <button class="x" data-act="check">지금 확인하기</button></p>':''}</div>`}
 function gotimg(){const m=MINE,f=m?.files||{},ks=IMGS.filter(k=>f[k]),u=safe(m?.imgLink);
  const err=ERR.img?`<p class="hint warn">${ERR.img} <button class="x" data-act="sendimg">다시 보내기</button></p>`:'';
  if(!ks.length&&!u)return err+(S.isent?`<p class="hint">${T('선생님이 그림을 만들고 있어. 다 되면 여기에 그림이 나타나.','선생님이 그림을 만들고 있어. 다 되면 여기에 그림이 나타나.','그림을 생성하는 중이에요. 완성되면 여기에 나타나요.')} <button class="x" data-act="check">지금 확인하기</button></p>`:'');
@@ -575,7 +577,7 @@ function gotimg(){const m=MINE,f=m?.files||{},ks=IMGS.filter(k=>f[k]),u=safe(m?.
 let COVER='',showAlbum=false;
 try{COVER=localStorage.getItem('soundlab-cover')||''}catch(e){}
 function album(){const C=by(COLOR,S.color)?.[3]||['#2B50F0','#8E6BFF','#FFE14A'],P=S.custom!=null?null:parts(),m=MINE,
- songs=m?[['1',safe(m.song1),m.files?.song1],['2',safe(m.song2),m.files?.song2]].filter(x=>(x[1]||x[2])&&(!S.final||x[0]===S.final)):[],
+ songs=m?[['1',safe(m.song1),m.files?.song1],['2',safe(m.song2),m.files?.song2]].filter(x=>(x[1]||x[2])&&(songIds().length<2||!S.final||x[0]===S.final)):[],
  art=COVER?`background-image:url(${COVER})`:`background-image:linear-gradient(135deg,${C[0]},${C[1]} 60%,${C[2]})`;
  return `<div class="album"><div class="al-art"><div class="al-cd" style="${art}"><i></i></div><div class="al-cover" style="${art}">${COVER?'':`<span>${esc(titleNow()||'내 노래')}</span>`}</div></div>
  <div class="al-info"><div class="al-k">MY FIRST SONG</div><div class="al-t">${esc(titleNow())||'제목은 아직'}</div>
@@ -644,13 +646,14 @@ function teacher(){const SL=tList('song'),IL=tList('img'),Lst=ttab==='song'?SL:I
  const pre=(k,tag)=>`<div class="tf"><div class="tf-h"><span class="ptag">${tag}</span></div><pre>${esc(TEXT.in(x.id+'.'+k))}</pre></div>`;
  const st=x&&stOf(x,ttab),n=x&&ttab==='img'?x.imgs.length:0;
  const det=!x?`<p class="hint">${tmsg?'':ttab==='song'?'아직 받은 노래 주문이 없어요. 학생이 보내면 왼쪽에 나타나요.':'아직 받은 그림 주문이 없어요. 학생이 보내면 왼쪽에 나타나요.'}</p>`:`
- <div class="td-h"><b>${esc(x.nick||'(별명 없음)')}</b><span>${{e:'초등',m:'중등',h:'고등'}[x.level]||''} · ${clock(tAt(x,ttab))}에 받음</span><i class="tchip ${st}">${st==='done'?'학생에게 보냄 ✓':st==='re'?'고쳐서 다시 보냄':'만들 차례'}</i>${ttab==='song'&&x.final?`<i class="tchip">발표 곡: 노래 ${x.final==='1'?'①':'②'}</i>`:''}</div>
+ <div class="td-h"><b>${esc(x.nick||'(별명 없음)')}</b><span>${{e:'초등',m:'중등',h:'고등'}[x.level]||''} · ${clock(tAt(x,ttab))}에 받음</span><i class="tchip ${st}">${st==='done'?'학생에게 보냄 ✓':st==='re'?'고쳐서 다시 보냄':'만들 차례'}</i>${ttab==='song'&&x.final&&songIds(x).length>1?`<i class="tchip">발표 곡: 노래 ${x.final==='1'?'①':'②'}</i>`:''}</div>
  ${st==='re'?`<p class="tnote">이 학생이 ${ttab==='song'?'가사나 소리':'그림 장면'}를 고쳐서 다시 보냈어요. 아래 내용은 고친 뒤의 것이에요. 새 파일을 넣으면 학생 화면의 ${ttab==='song'?'노래':'그림'}가 바뀌어요. 다시 만들지 않으려면 <button class="x" data-keep="${x.id}">지금 것 그대로 두기</button></p>`:''}
  ${ttab==='song'?`
  <div class="tstep"><span>1</span><div><h3>Suno에 붙여넣기</h3><div class="cps">${cp('lyrics','가사 복사')}${cp('style','스타일 복사')}${cp('tt','곡 제목 복사')}</div></div></div>
- <div class="tstep"><span>2</span><div><h3>만든 노래 파일(MP3) 넣기 <button class="btn" data-up="${x.id}.song">두 곡 한 번에 고르기</button></h3>${slot('song1','노래 ①')}${slot('song2','노래 ②')}<p class="hint">Suno에서 곡의 ⋯ → Download → MP3 Audio로 내려받은 파일을 넣어요. 넣는 순간 학생 화면에 듣기 버튼이 생겨요.</p></div></div>
+ <div class="tstep"><span>2</span><div><h3>만든 노래 파일(MP3) 넣기</h3>${slot('song1',hasF(x,'song2')?'노래 ①':'노래')}<p class="hint">Suno에서 더 나은 한 곡만 골라 ⋯ → Download → MP3 Audio로 내려받아 넣어요. 넣는 순간 학생 화면에 듣기 버튼이 생겨요. 한 곡만 보내면 다운로드 횟수를 아낄 수 있어요.</p>
+ <details class="tmore"${hasF(x,'song2')||tup[x.id+'.song2']?' open':''}><summary>두 번째 곡도 보내기 (학생이 둘 중 하나를 골라요)</summary>${slot('song2','노래 ②')}</details></div></div>
  <details class="tmore"><summary>보낸 내용 보기</summary>${pre('lyrics','가사')}${pre('style','스타일')}${pre('title','곡 제목')}</details>
- <details class="tmore"><summary>파일이 안 올라갈 때: 링크로 대신 보내기</summary><p class="hint">Suno 공유 링크는 학생이 로그인해야 끝까지 들을 수 있어요. 구글 드라이브에 올린 파일의 공유 링크를 권해요.</p>${link('song1','노래 ① 링크 (https://…)')}${link('song2','노래 ② 링크')}</details>`:`
+ <details class="tmore"><summary>파일이 안 올라갈 때: 링크로 대신 보내기</summary><p class="hint">Suno 공유 링크는 학생이 로그인해야 끝까지 들을 수 있어요. 구글 드라이브에 올린 파일의 공유 링크를 권해요.</p>${link('song1','노래 링크 (https://…)')}${link('song2','두 번째 곡 링크 (안 넣어도 돼요)')}</details>`:`
  <div class="tstep"><span>1</span><div><h3>Gemini에 붙여넣기</h3><div class="cps">${x.imgs.map((p,i)=>cp('p'+i,`그림 ${i+1} 주문 복사`)).join('')}</div></div></div>
  <div class="tstep"><span>2</span><div><h3>만든 그림 넣기 <button class="btn" data-up="${x.id}.img">${n}장 한 번에 고르기</button></h3>${IMGS.slice(0,n).map((k,i)=>slot(k,`그림 ${i+1}`)).join('')}<p class="hint">넣는 순간 학생 화면에 그림이 나타나요. 큰 그림은 자동으로 줄여서 올려요.</p></div></div>
  <details class="tmore"><summary>보낸 내용 보기</summary>${x.imgs.map((p,i)=>pre('p'+i,'그림 '+(i+1))).join('')}</details>
@@ -678,7 +681,7 @@ async function upload(id,target,files){const x=INBOX.find(i=>i.id===id);if(!x||!
   catch(e){tup[key]='err'}
   render(1)}
  toast(okN===list.length?`${x.nick||'학생'}에게 보냈어요 ✓`:`${list.length-okN}개를 올리지 못했어요. 다시 골라 주세요.`)}
-const talk=()=>[`제목: ${titleNow()||'○○'}`,`무슨 이야기: ${S.about.trim()||'○○'}`,`가장 마음에 드는 가사: ${S.best||'○○'}`,S.final?`내가 고른 노래: 노래 ${S.final==='1'?'①':'②'}${S.why.trim()?' · '+S.why.trim():''}`:'',S.feel.trim()?`만들어 보니: ${S.feel.trim()}`:''].filter(Boolean).join('\n');
+const talk=()=>[`제목: ${titleNow()||'○○'}`,`무슨 이야기: ${S.about.trim()||'○○'}`,`가장 마음에 드는 가사: ${S.best||'○○'}`,S.final&&songIds().length>1?`내가 고른 노래: 노래 ${S.final==='1'?'①':'②'}${S.why.trim()?' · '+S.why.trim():''}`:'',S.feel.trim()?`만들어 보니: ${S.feel.trim()}`:''].filter(Boolean).join('\n');
 const TEXT={talk,in:a=>{const [id,k]=a.split('.'),x=INBOX.find(i=>i.id===id);return(k==='tt'?`${x?.title||'제목 없음'} (${x?.nick||''})`:/^p\d$/.test(k)?x?.imgs?.[+k[1]]:x?.[k])||''},title:()=>titleNow()||'(제목을 정하면 여기에 나와요)',lyrics:()=>lyrics()||'(가사를 쓰면 여기에 나와요)',style:()=>style()||'(소리를 고르면 여기에 나와요)',img:i=>imgPrompt(+i),mv:()=>mvPrompt()||'(고르면 여기에 나와요)'};
 
 /* ───────── 조각 ───────── */
@@ -786,12 +789,12 @@ const VIEW=[
  <p class="hint">${S.isent?`<span class="sent">${clock(S.isent)}에 보냈어${T('','','요')}.</span> 장면을 고쳤으면 다시 눌러${T(' 줘',' 줘',' 주세요')}.`:T('노래 보낼 때 쓴 별명 그대로 보내면 돼.','노래 보낼 때 쓴 별명 그대로 보내면 돼.','노래를 보낼 때 쓴 별명 그대로 보내면 돼요.')}</p>`:''}
  <div data-live="gotimg">${gotimg()}</div>`},
 
-()=>{const all=[...new Set(lyrics().split('\n').map(s=>s.trim()).filter(s=>s&&!s.startsWith('[')))];
+()=>{const all=[...new Set(lyrics().split('\n').map(s=>s.trim()).filter(s=>s&&!s.startsWith('[')))],two=songIds().length>1;
  return `<h1>${T('내 노래를 <mark>발표</mark>하자','내 노래를 <mark>발표</mark>하자','내 곡을 <mark>발표</mark>해요')}</h1>
- <h2>${T('어떤 노래로 발표할까?','어떤 노래로 발표할까?','발표할 곡 고르기')} <small>${T('두 노래를 다시 듣고 하나를 골라','두 노래를 다시 듣고 하나를 골라','두 곡을 다시 듣고 하나를 골라요')}</small></h2>
+ ${two?`<h2>${T('어떤 노래로 발표할까?','어떤 노래로 발표할까?','발표할 곡 고르기')} <small>${T('두 노래를 다시 듣고 하나를 골라','두 노래를 다시 듣고 하나를 골라','두 곡을 다시 듣고 하나를 골라요')}</small></h2>`:`<h2>${T('발표할 내 노래','발표할 내 노래','발표할 곡')} <small>${T('발표하기 전에 한 번 더 들어 봐','발표하기 전에 한 번 더 들어 봐','발표 전에 한 번 더 들어 보세요')}</small></h2>`}
  <div data-live="got">${got()}</div>
- <div style="margin-top:14px">${chips('final',[{id:'1',b:'노래 ①'},{id:'2',b:'노래 ②'}],{s:1})}</div>
- <h2>${T('왜 그 노래를 골랐어?','왜 그 노래를 골랐어?','그 곡을 고른 이유')}</h2><input type="text" data-k="why" value="${esc(S.why)}" placeholder="예) 후렴이 더 신나서">
+ ${two?`<div style="margin-top:14px">${chips('final',[{id:'1',b:'노래 ①'},{id:'2',b:'노래 ②'}],{s:1})}</div>
+ <h2>${T('왜 그 노래를 골랐어?','왜 그 노래를 골랐어?','그 곡을 고른 이유')}</h2><input type="text" data-k="why" value="${esc(S.why)}" placeholder="예) 후렴이 더 신나서">`:''}
  <h2>${T('제일 마음에 드는 가사는?','가장 마음에 드는 가사','가장 마음에 드는 가사')}</h2>
  ${all.length?`<div class="lines">${all.map(l=>`<button class="lpick" data-best="${esc(l)}" aria-pressed="${S.best===l}">${esc(l)}</button>`).join('')}</div>`:'<p class="hint">먼저 가사를 써야 고를 수 있어요.</p>'}
  <h2>${T('만들어 보니 어땠어?','만들어 보니 어땠어?','만들어 본 소감')}</h2><input type="text" data-k="feel" value="${esc(S.feel)}" placeholder="예) 내 이야기가 노래가 돼서 신기했어">
@@ -803,7 +806,7 @@ const VIEW=[
  <div class="row"><button class="btn line" data-act="cover">${COVER?'앨범 그림 바꾸기':'앨범 그림 넣기'}</button><button class="btn" data-act="albumopen">앨범 크게 보기</button><button class="btn line" data-act="albumsave">앨범을 그림으로 저장</button>${COVER?'<button class="x" data-act="coverdel">그림 빼기</button>':''}</div>
  <div data-live="album">${album()}</div>`}
 ];
-const DONE=[()=>S.topic||S.about,()=>lines('v1').length&&lines('ch').length,()=>S.genres.length&&S.moods.length&&S.tempo,()=>S.sent,()=>S.isent,()=>S.final&&S.best];
+const DONE=[()=>S.topic||S.about,()=>lines('v1').length&&lines('ch').length,()=>S.genres.length&&S.moods.length&&S.tempo,()=>S.sent,()=>S.isent,()=>(S.final||songIds().length<2)&&S.best];
 
 function sheet(){const P=S.custom!=null?null:parts(),t=tags();
  return `<div class="lbl">내 노래</div><div class="ttl ${titleNow()?'':'empty'}">${esc(titleNow())||'제목은 아직'}</div>${S.about?`<div style="color:#A9B2C5">${esc(S.about)}</div>`:''}
@@ -817,7 +820,7 @@ function render(keep){
  if(TEACH()){app.innerHTML=teacher();if(!keep)window.scrollTo(0,0);return}
  if(S.step===4)prunePicks();
  let body;try{body=VIEW[S.step]()}catch(e){console.error(e);body=`<h1>화면을 그리지 못했어요</h1><p class="hint">쓴 내용은 그대로 남아 있어요. 새로 고침을 눌러 보고, 그래도 안 되면 선생님을 불러요.</p><div class="row"><button class="btn" data-act="reload">새로 고침</button><button class="btn line" data-step="0">첫 단계로 가기</button></div>`}
- const G=[['1차시',0,3],['2차시',3,5],['3차시',5,6]];if(S.step>=3&&!MINE)mine();
+ const G=[['1차시',0,3],['2차시',3,5],['3차시',5,6]];if(S.step>=3&&!MINE)setTimeout(mine,0);
  app.innerHTML=`<header class="top"><div class="top-in"><div class="brand">AI 사운드<i>랩</i></div><span class="spacer"></span>
  <div class="seg" aria-label="학교급">${[['e','초등'],['m','중등'],['h','고등']].map(l=>`<button data-level="${l[0]}" aria-pressed="${S.level===l[0]}">${l[1]}</button>`).join('')}</div>
  <button class="ghost" data-act="save">저장</button><button class="ghost" data-act="load">불러오기</button><button class="ghost" data-act="tgo">선생님</button></div></header>
