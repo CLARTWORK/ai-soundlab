@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 사운드랩</title>
+<meta name="description" content="내 이야기로 가사를 쓰고 소리를 골라, AI와 함께 나만의 노래와 앨범을 만드는 음악 수업 도구">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 사운드랩 · 내 이야기가 노래가 된다">
+<meta property="og:description" content="가사를 쓰고 소리를 고르면 노래와 앨범이 완성되는 3차시 음악 수업">
+<meta name="theme-color" content="#2B50F0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B50F0'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%232B50F0'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 왼쪽: 한 번에 한 가지 일. 오른쪽: 채워지는 내 노래. 검은 상자 = AI에 붙여넣을 말 */
@@ -277,6 +283,44 @@ button.thumb:hover{border-color:var(--accent)}
 .got b{font-size:19px;font-weight:800;margin-right:10px}
 .got span{font-size:15px;color:var(--ink2)}
 .tf pre{margin:8px 0 0;font:14.5px/1.6 var(--mono);white-space:pre-wrap;max-height:132px;overflow:auto}
+/* 시작 화면 */
+.start{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
+.start-in{max-width:860px;width:100%;background:var(--paper);border-radius:28px;padding:46px 50px 42px;box-shadow:0 20px 60px rgba(18,21,28,.08)}
+.start .k{font:700 13px/1 var(--mono);letter-spacing:.16em;color:var(--accent)}
+.start h1{font-size:clamp(34px,5.2vw,56px);margin:14px 0 10px}
+.start .lead{font-size:19px;color:var(--ink2);margin:0}
+.flow3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0 6px}
+.flow3 div{background:var(--bg);border-radius:16px;padding:16px 18px;line-height:1.4}
+.flow3 small{display:block;font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.flow3 b{display:block;font-weight:800}.flow3 span{display:block;font-size:14px;color:var(--ink3);margin-top:3px}
+.start h2{margin-top:26px}
+.start input[type=text]{max-width:360px;font-size:20px}
+.start .seg{display:inline-flex}.start .seg button{font-size:16px;padding:9px 22px}
+.start .btn{font-size:20px;padding:15px 40px;background:var(--accent)}
+.start .btn:hover{background:#1B3AC4}
+/* 위쪽: 내 주문 상태, 별명, 더 보기 */
+.stat{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:750;background:#FFF1D6;color:#8A5200;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1.2s ease-in-out infinite}
+.pill.ok{background:#DDF3EA;color:var(--ok)}.pill.ok i{animation:none}
+@keyframes blink{50%{opacity:.25}}
+.me{font-size:14px;font-weight:750;color:var(--ink2);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.menu-w{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:250px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 14px 36px rgba(18,21,28,.18);z-index:30;display:grid;gap:2px}
+.menu h5{margin:4px 8px 6px;font-size:12.5px;font-weight:800;color:var(--ink3)}
+.menu .seg{margin:0 4px 8px}.menu .seg button{flex:1}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
+.mi{text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;font-size:15.5px;font-weight:650}
+.mi:hover{background:var(--bg)}
+/* 보낸 뒤 기다리는 동안 */
+.wait{margin-top:16px;border:2px solid var(--line);border-radius:16px;padding:16px 20px 18px}
+.wait>b{font-size:18px;font-weight:800;color:var(--ok)}
+.track{display:flex;gap:6px;align-items:center;margin:12px 0 4px;font-size:14px;font-weight:750;flex-wrap:wrap}
+.track span{padding:5px 13px;border-radius:999px;background:var(--bg);color:var(--ink3)}
+.track span.on{background:var(--ok);color:#fff}.track span.now{background:var(--mark);color:var(--ink)}
+.track em{width:26px;height:2px;background:var(--line)}
+.foot{grid-column:1/-1;font-size:13px;color:var(--ink3);text-align:center;margin:4px 0 0}
+@media (max-width:640px){.flow3{grid-template-columns:1fr}.start-in{padding:30px 22px}.me{display:none}}
 @media (max-width:980px){.wrap{grid-template-columns:1fr}.sheet{position:static;max-height:none}.card{padding:24px 18px 30px}}
 @media (max-width:560px){.top-in,.rail,.wrap,.nav-in{padding-left:16px;padding-right:16px}.rs .t{display:none}.rs.on .t{display:inline}.grp{display:none}.cnt{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -453,7 +497,7 @@ const STEPS=['주제','가사','소리','노래 만들기','그림','발표'];
 /* ───────── 상태 ───────── */
 const KEY='soundlab-v4';
 const blank=()=>({level:'e',step:0,topic:'',about:'',L:{v1:['','','',''],pre:['',''],ch:['','','',''],v2:['','','',''],br:['','']},rep:false,chant:'',custom:null,title:'',
- preset:'',allPre:false,genres:[],moods:[],tempo:'',key:'',who:'',how:'',inst:[],instMine:false,tex:[],flow:'',more:'',fix:[],prev:null,picks:[],hero:'',look:'',color:'',cam:'',trans:'',bank:0,sec:'v1',nick:'',sid:'',sent:0,isent:0,final:'',why:'',best:'',feel:''});
+ preset:'',allPre:false,genres:[],moods:[],tempo:'',key:'',who:'',how:'',inst:[],instMine:false,tex:[],flow:'',more:'',fix:[],prev:null,picks:[],hero:'',look:'',color:'',cam:'',trans:'',bank:0,sec:'v1',started:false,nick:'',sid:'',sent:0,isent:0,final:'',why:'',best:'',feel:''});
 let S=blank();
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=merge(blank(),d)}catch(e){}
@@ -562,13 +606,17 @@ function loadImgs(){IMGS.forEach(k=>{const at=MINE?.files?.[k],key=k+at;if(!at||
 async function play(kind){const at=MINE?.files?.[kind];if(!at)return;const n=songIds().length>1?(kind==='song1'?' ①':' ②'):'',PL=document.getElementById('player'),AU=document.getElementById('au'),PT=document.getElementById('pl-t');
  PL.hidden=false;AU.pause();PT.textContent=`노래${n} 불러오는 중… 조금만 기다려요`;
  try{AU.src=await fileURL(S.sid,kind,at);PT.textContent=`노래${n}`;AU.play().catch(()=>{})}catch(e){PT.textContent=`노래${n}를 불러오지 못했어요. 듣기 버튼을 다시 눌러 주세요.`}}
+// 보낸 뒤 도착하기 전: 어디까지 왔는지와, 기다리는 동안 할 일을 보여 준다
+const waitHTML=(at,name,what,next)=>`<div class="wait"><b>✓ ${clock(at)}에 선생님께 보냈어요</b>
+ <div class="track"><span class="on">보냄</span><em></em><span class="now">선생님이 ${name} 만드는 중</span><em></em><span>도착</span></div>
+ <p class="hint">다 되면 여기에 ${what}, 화면 위쪽 표시가 초록색으로 바뀌어요. <button class="x" data-act="check">지금 확인하기</button></p>${next?`<div class="row">${next}</div>`:''}</div>`;
 function got(){const m=MINE,f=m?.files||{},ln=m?[safe(m.song1),safe(m.song2)]:[],any=SONGS.some(k=>f[k])||ln.some(Boolean);
  const err=ERR.song?`<p class="hint warn">${ERR.song} <button class="x" data-act="send">다시 보내기</button></p>`:'';
- if(!any)return err+(S.sent?`<p class="hint">${T('선생님이 노래를 만들고 있어. 다 되면 여기에 듣기 버튼이 생겨.','선생님이 노래를 만들고 있어. 다 되면 여기에 듣기 버튼이 생겨.','곡을 생성하는 중이에요. 완성되면 여기에 듣기 버튼이 생겨요.')} <button class="x" data-act="check">지금 확인하기</button></p>`:'');
+ if(!any)return err+(S.sent?waitHTML(S.sent,'노래','듣기 버튼이 생기고',S.step===3?'<button class="btn" data-step="4">기다리는 동안 그림 주문 만들기 →</button>':''):'');
  return err+`<div class="got"><b>노래가 도착했어요!</b><span>이어폰을 끼고 들어 봐${T('','','요')}</span><div class="row">${SONGS.map((k,i)=>{const n=songIds().length>1?'①②'[i]+' ':'';return f[k]?`<button class="btn" data-play="${k}">▶ 노래 ${n}듣기</button>`:ln[i]?`<a class="btn" href="${esc(ln[i])}" target="_blank" rel="noopener">▶ 노래 ${n}듣기 (새 창)</a>`:''}).join('')}</div>${m.re?'<p class="hint">고친 주문으로 선생님이 다시 만들고 있어요. 새 노래가 오면 듣기 버튼이 새 노래로 바뀌어요. <button class="x" data-act="check">지금 확인하기</button></p>':''}</div>`}
 function gotimg(){const m=MINE,f=m?.files||{},ks=IMGS.filter(k=>f[k]),u=safe(m?.imgLink);
  const err=ERR.img?`<p class="hint warn">${ERR.img} <button class="x" data-act="sendimg">다시 보내기</button></p>`:'';
- if(!ks.length&&!u)return err+(S.isent?`<p class="hint">${T('선생님이 그림을 만들고 있어. 다 되면 여기에 그림이 나타나.','선생님이 그림을 만들고 있어. 다 되면 여기에 그림이 나타나.','그림을 생성하는 중이에요. 완성되면 여기에 나타나요.')} <button class="x" data-act="check">지금 확인하기</button></p>`:'');
+ if(!ks.length&&!u)return err+(S.isent?waitHTML(S.isent,'그림','그림이 나타나고',S.step===4?'<button class="btn" data-step="5">기다리는 동안 발표 준비하기 →</button>':''):'');
  return err+`<div class="got"><b>그림이 도착했어요!</b>${ks.length?`<span>마음에 드는 그림을 누르면 앨범 표지가 돼${T('','','요')}</span><div class="thumbs">${ks.map((k,i)=>{const s=IMGST[k+f[k]];
   return isURL(s)?`<button class="thumb" data-cover="${k}" aria-label="그림 ${i+1}을 앨범 표지로"><img src="${s}" alt="그림 ${i+1}"></button>`:`<div class="thumb wait">${s==='error'?'<button class="x" data-act="reimg">다시 불러오기</button>':'불러오는 중…'}</div>`}).join('')}</div>`:''}
  ${u?`<div class="row"><a class="btn line" href="${esc(u)}" target="_blank" rel="noopener">그림 폴더 열기 (새 창)</a></div>`:''}${m.imgRe?'<p class="hint">고친 주문으로 선생님이 다시 만들고 있어요.</p>':''}</div>`}
@@ -660,12 +708,13 @@ function teacher(){const SL=tList('song'),IL=tList('img'),Lst=ttab==='song'?SL:I
  <details class="tmore"><summary>파일이 안 올라갈 때: 링크로 대신 보내기</summary>${link('imgLink','그림 폴더 링크 (https://…)')}</details>`}
  <div class="row"><button class="btn" data-act="tnext">다음 학생 →</button><span class="spacer"></span><button class="x" data-act="tdel" data-id="${x.id}">이 학생 지우기</button></div>`;
  return `<header class="top"><div class="top-in"><div class="brand">AI 사운드<i>랩</i> · 선생님</div><span class="spacer"></span>
- <button class="ghost" data-act="tback">학생 화면으로</button><button class="ghost" data-act="trefresh">새로 고침</button><button class="ghost" data-act="tclear">모두 지우기</button></div></header>
+ <button class="ghost" data-act="tback">학생 화면으로</button><button class="ghost" data-act="trefresh">새로 고침</button></div></header>
  <div class="tw">${SEND_URL?(tmsg||!tkey?`<div class="send" style="margin-bottom:18px"><input type="password" id="tkey" value="${esc(tkey)}" placeholder="선생님 암호" aria-label="선생님 암호" autocomplete="off"><button class="btn" data-act="trefresh">확인</button></div>`:''):'<p class="demo">연습 모드예요. 여기서 하는 일은 진짜 주문함에 들어가지 않고, 이 창을 닫으면 올린 파일은 사라져요.</p>'}
  ${tmsg?`<p class="hint warn">${tmsg}</p>`:''}
- <div class="ttabs">${[['song','노래',SL],['img','그림',IL]].map(t=>`<button class="ttab" data-ttab="${t[0]}" aria-pressed="${ttab===t[0]}"><b>${t[1]}</b><span>${left(t[2])?`할 일 ${left(t[2])}명`:t[2].all.length?'모두 보냄 ✓':'주문 없음'}</span></button>`).join('')}</div>
+ <div class="ttabs">${[['song','노래',SL],['img','그림',IL]].map(t=>`<button class="ttab" data-ttab="${t[0]}" aria-pressed="${ttab===t[0]}"><b>${t[1]}</b><span>${left(t[2])?`할 일 ${left(t[2])}명 · 보냄 ${t[2].done.length}/${t[2].all.length}`:t[2].all.length?`${t[2].all.length}명 모두 보냄 ✓`:'주문 없음'}</span></button>`).join('')}</div>
  <div class="t2"><div class="tlist">${grp('고쳐서 다시 보냄',Lst.re,'re')}${grp('만들 차례',Lst.new,'new')}${grp('보냄',Lst.done,'done')}${order.length?'':'<p class="hint">아직 없어요</p>'}</div>
- <div class="tdet" data-drop="1">${det}</div></div></div>`}
+ <div class="tdet" data-drop="1">${det}</div></div>
+ <p class="foot" style="margin-top:28px;text-align:right">프로그램이 모두 끝난 뒤에: <button class="x" data-act="tclear">받은 주문 모두 지우기</button></p></div>`}
 // 선생님: 파일 올리기. 그림은 줄여서, 노래는 그대로 올린다.
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 const shrink=file=>new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.88)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
@@ -812,21 +861,38 @@ function sheet(){const P=S.custom!=null?null:parts(),t=tags();
  return `<div class="lbl">내 노래</div><div class="ttl ${titleNow()?'':'empty'}">${esc(titleNow())||'제목은 아직'}</div>${S.about?`<div style="color:#A9B2C5">${esc(S.about)}</div>`:''}
  <div class="lbl">가사</div>${P?(P.length?P.map(p=>`<div class="part">${p[1]}</div>${p[2].map(esc).join('<br>')}`).join(''):'<div class="empty">한 줄씩 쓰면 여기에 노래 모양으로 쌓여요</div>'):`<div style="white-space:pre-wrap">${esc(S.custom)}</div>`}
  <div class="lbl">소리</div>${t.length?`<div class="tags">${t.map(x=>`<span>${esc(x[1])}</span>`).join('')}</div>`:'<div class="empty">고른 소리가 여기에</div>'}`}
-const LIVE={sheet,means,cnt,got,gotimg,album};
+// 위쪽에 늘 보이는 내 주문 상태: 보낸 뒤에는 '만드는 중', 도착하면 초록색 '도착 ✓'
+function stat(){const m=MINE,sA=songIds().length>0,iA=!!m&&(IMGS.some(k=>m.files?.[k])||!!safe(m.imgLink));
+ const pill=(sent,arr,re,name,step)=>!sent?'':arr&&!re?`<button class="pill ok" data-step="${step}"><i></i>${name} 도착 ✓</button>`:`<button class="pill" data-step="${step}"><i></i>${name} ${arr?'다시 ':''}만드는 중</button>`;
+ return pill(S.sent,sA,m?.re,'노래',3)+pill(S.isent,iA,m?.imgRe,'그림',4)+(S.nick.trim()?`<span class="me">${esc(S.nick.trim())}</span>`:'')}
+// 처음 들어오면 시작 화면부터. 이미 쓰던 학생은 바로 이어서 한다.
+const begun=()=>S.started||S.topic||S.about||S.sent||S.isent||S.step>0;
+const levelSeg=()=>`<div class="seg" aria-label="학교급">${[['e','초등'],['m','중등'],['h','고등']].map(l=>`<button data-level="${l[0]}" aria-pressed="${S.level===l[0]}">${l[1]}</button>`).join('')}</div>`;
+const startHTML=()=>`<div class="start"><div class="start-in"><div class="k">AI SOUND LAB</div>
+ <h1>내 이야기가 <mark>노래</mark>가 된다</h1><p class="lead">가사를 쓰고 소리를 고르면, 선생님이 AI로 노래와 그림을 만들어 돌려줘요.</p>
+ <div class="flow3"><div><small>1차시</small><b>가사 쓰고 소리 고르기</b><span>주제 · 가사 · 소리</span></div><div><small>2차시</small><b>노래와 그림 받기</b><span>선생님께 보내고, 듣고, 고치기</span></div><div><small>3차시</small><b>내 앨범 발표하기</b><span>노래 · 가사 · 그림을 한 화면에</span></div></div>
+ <h2>별명 <small>진짜 이름 말고, 선생님이 알아볼 수 있는 별명으로</small></h2><input type="text" id="snick" data-k="nick" value="${esc(S.nick)}" maxlength="12" placeholder="예) 노란우산" aria-label="내 별명" autocomplete="off">
+ <h2>학교급 <small>선생님이 알려 준 것으로 골라요</small></h2>${levelSeg()}
+ <div class="row" style="margin-top:30px"><button class="btn" data-act="start">시작하기</button><button class="x" data-act="load">저장한 파일 불러오기</button><span class="spacer"></span><button class="x" data-act="tgo">선생님 화면</button></div>
+ <p class="hint">쓴 내용은 이 컴퓨터에 저장돼서, 창을 닫았다 열어도 이어서 할 수 있어요. 선생님께는 별명, 제목, 가사, 소리·그림 주문만 전달돼요.</p></div></div>`;
+let menu=false;
+const LIVE={sheet,means,cnt,got,gotimg,album,stat};
 function live(){document.querySelectorAll('[data-live]').forEach(el=>{const [n,a]=el.dataset.live.split(':');el.innerHTML=LIVE[n]?LIVE[n](a):esc(TEXT[n](a))})}
 
 const app=document.getElementById('app');
 function render(keep){
  if(TEACH()){app.innerHTML=teacher();if(!keep)window.scrollTo(0,0);return}
+ if(!begun()){app.innerHTML=startHTML();if(!keep)window.scrollTo(0,0);return}
  if(S.step===4)prunePicks();
  let body;try{body=VIEW[S.step]()}catch(e){console.error(e);body=`<h1>화면을 그리지 못했어요</h1><p class="hint">쓴 내용은 그대로 남아 있어요. 새로 고침을 눌러 보고, 그래도 안 되면 선생님을 불러요.</p><div class="row"><button class="btn" data-act="reload">새로 고침</button><button class="btn line" data-step="0">첫 단계로 가기</button></div>`}
  const G=[['1차시',0,3],['2차시',3,5],['3차시',5,6]];if(S.step>=3&&!MINE)setTimeout(mine,0);
  app.innerHTML=`<header class="top"><div class="top-in"><div class="brand">AI 사운드<i>랩</i></div><span class="spacer"></span>
- <div class="seg" aria-label="학교급">${[['e','초등'],['m','중등'],['h','고등']].map(l=>`<button data-level="${l[0]}" aria-pressed="${S.level===l[0]}">${l[1]}</button>`).join('')}</div>
- <button class="ghost" data-act="save">저장</button><button class="ghost" data-act="load">불러오기</button><button class="ghost" data-act="tgo">선생님</button></div></header>
+ <div class="stat" data-live="stat">${stat()}</div>
+ <div class="menu-w"><button class="ghost" data-act="menu" aria-expanded="${menu}">더 보기</button>${menu?`<div class="menu"><h5>학교급</h5>${levelSeg()}<button class="mi" data-act="save">내 작업을 파일로 저장</button><button class="mi" data-act="load">저장한 파일 불러오기</button><button class="mi" data-act="reset">처음부터 새로 하기</button><hr><button class="mi" data-act="tgo">선생님 화면</button></div>`:''}</div></div></header>
  <nav class="rail">${G.map(x=>`<span class="grp">${x[0]}</span>`+STEPS.slice(x[1],x[2]).map((t,j)=>{const i=x[1]+j;return `<button class="rs ${S.step===i?'on':''} ${DONE[i]()?'done':''}" data-step="${i}"><span class="n">${i+1}</span><span class="t">${t}</span></button>`}).join('')).join('')}</nav>
- <div class="wrap"><main class="card">${body}</main><div class="side">${S.step===1?bankHTML('out'):''}<aside class="sheet" data-live="sheet" aria-label="내 노래">${sheet()}</aside></div></div>
- <div class="nav"><div class="nav-in"><button class="btn line" data-act="prev" ${S.step?'':'disabled style="opacity:.3"'}>이전</button>${S.step?'':'<button class="x" data-act="reset">처음부터 새로 하기</button>'}<span class="next">${S.step<5?'다음: '+STEPS[S.step+1]:'다 만들었어요!'}</span>${S.step<5?'<button class="btn" data-act="next">다음</button>':''}</div></div>
+ <div class="wrap"><main class="card">${body}</main><div class="side">${S.step===1?bankHTML('out'):''}<aside class="sheet" data-live="sheet" aria-label="내 노래">${sheet()}</aside></div>
+ <p class="foot">AI 사운드랩 · 선생님께는 별명, 제목, 가사, 소리·그림 주문만 전달돼요 · 노래와 그림은 선생님이 AI로 만들어요</p></div>
+ <div class="nav"><div class="nav-in"><button class="btn line" data-act="prev" ${S.step?'':'disabled style="opacity:.3"'}>이전</button><span class="next">${S.step<5?'다음: '+STEPS[S.step+1]:'다 만들었어요!'}</span>${S.step<5?'<button class="btn" data-act="next">다음</button>':''}</div></div>
  ${showAlbum?`<div class="albumfull" role="dialog" aria-label="내 앨범"><div class="full-h"><button class="ghost" data-act="albumsave">그림으로 저장</button><button class="ghost" data-act="albumclose">닫기</button></div><div data-live="album">${album()}</div></div>`:''}`;
  if(!keep)window.scrollTo(0,0)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -852,7 +918,10 @@ function beat(bpm){try{
 /* ───────── 이벤트 ───────── */
 const SOUND=['genres','moods','tempo','key','who','how','inst','tex','flow'];
 let lastLine=null;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&showAlbum){showAlbum=false;render(1)}});
+const closeMenu=()=>{if(!menu)return;menu=false;document.querySelector('.menu')?.remove();document.querySelector('[data-act=menu]')?.setAttribute('aria-expanded','false')};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(menu)return closeMenu();if(showAlbum){showAlbum=false;render(1)}});
+document.addEventListener('click',e=>{if(menu&&!e.target.closest('.menu-w'))closeMenu()},true);
+document.addEventListener('keydown',e=>{if(e.target.id==='snick'&&e.key==='Enter'&&!e.isComposing)document.querySelector('[data-act=start]')?.click()});
 document.addEventListener('keydown',e=>{if(!(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')||!e.target.dataset?.k?.startsWith('L.'))return;
  const el=e.target;if(e.isComposing)el.addEventListener('compositionend',()=>setTimeout(()=>nextLine(el),0),{once:true});else{e.preventDefault();nextLine(el)}});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.k?.startsWith('L.'))lastLine=e.target.dataset.k});
@@ -872,6 +941,7 @@ document.addEventListener('input',e=>{if(e.target.dataset?.tl)return;if(e.target
  const k=e.target.dataset?.k;if(!k)return;put(k,e.target.value);store();live();
  if(k==='about')document.querySelectorAll('.idea').forEach(b=>b.setAttribute('aria-pressed',b.dataset.idea===S.about))});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.closest('.menu')&&!d.level)closeMenu();
  if(d.step!=null)return go(+d.step);
  if(d.level){S.level=d.level;if(BANK[S.bank][2]>lv())S.bank=0;store();return render(1)}
  if(d.pick){const cur=g(d.pick),v=d.v;
@@ -905,6 +975,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.copy){const [n,a]=d.copy.split(':'),txt=TEXT[n](a),o=t.textContent,ok=()=>{COPIED.add(d.copy);t.classList.add('did');t.textContent='복사했어요 ✓';setTimeout(()=>{if(t.isConnected)t.textContent=o},1400)};
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(ok).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(x){toast('복사가 안 돼요. 글을 드래그해서 복사해 주세요.')}ta.remove()});return}
  switch(d.act){
+  case'menu':menu=!menu;return render(1);
+  case'start':if(!S.nick.trim()){document.getElementById('snick')?.focus();return toast('별명을 먼저 적어 주세요.')}S.started=true;store();return render();
   case'next':return go(S.step+1);
   case'prev':return go(S.step-1);
   case'rep':S.rep=!S.rep;store();return render(1);
