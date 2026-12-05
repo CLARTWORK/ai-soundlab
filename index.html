@@ -545,9 +545,11 @@ function tags(){const t=[];
  if(lv())S.tex.forEach(i=>{const x=by(TEX,i);x&&t.push([x[2],x[1]])});
  const F=by(FLOW,S.flow);if(F)t.push([F[2],F[1]]);
  S.fix.forEach(f=>{const x=by(FIX,f);x&&x[2]&&t.push([x[2],x[3]])});
- if(lv()&&S.more.trim())t.push([S.more.trim(),'내가 덧붙인 말']);
+ if(S.more.trim())t.push([S.more.trim(),'내가 덧붙인 말']);
  return t}
 const style=()=>tags().map(t=>t[0]).join(', ');
+// 고르는 것 말고, 원하는 소리를 학생이 직접 적는 칸(모든 학교급). 적은 말은 소리 주문 끝에 그대로 붙는다.
+const moreHTML=()=>`<h2>${T('내가 직접 적는 소리','내가 직접 적는 스타일','스타일 직접 쓰기')} <small>${T('위에 없는 소리가 있으면 마음대로 적어 봐. 안 써도 돼','원하는 스타일을 자유롭게 적어. 영어로 쓰면 더 잘 알아들어','선택 · 영어 키워드가 더 잘 반영돼요')}</small></h2><input type="text" data-k="more" maxlength="200" value="${esc(S.more)}" placeholder="${T('예) 비 오는 날 같은 느낌, 기타 소리 크게','예) 비 오는 밤 느낌, guitar solo','예) rainy night, guitar solo')}">`;
 function imgPrompt(i){const p=S.picks[i],L=by(LOOK,S.look),C=by(COLOR,S.color),moods=S.moods.map(m=>by(MOOD,m)?.[1]).filter(Boolean);
  return `노래 "${titleNow()||'내 노래'}"의 앨범에 쓸 그림을 그려 줘.
 - 장면: ${p.more.trim()||p.line}
@@ -810,7 +812,7 @@ const VIEW=[
  ${chips('inst',INST.map(x=>({id:x[0],b:x[1],s:x[3],tier:x[4],grp:x[5]})),{groups:IG})}
  ${lv()?`<h2>${T('','소리의 느낌','질감과 공간')} <small>2개까지</small></h2>${chips('tex',simple(TEX))}`:''}
  <h2>${T('노래가 어떻게 흘러갈까?','노래의 흐름','전개')}</h2>${chips('flow',simple(FLOW))}
- ${lv()?`<h2>${T('','더 주문하고 싶은 것','직접 덧붙이기')} <small>${T('','안 써도 돼. 영어로 쓰면 더 잘 알아들어','선택 · 영어 키워드가 더 잘 반영돼요')}</small></h2><input type="text" data-k="more" value="${esc(S.more)}" placeholder="예) rainy night, guitar solo">`:''}
+ ${moreHTML()}
  <h2>${T('AI에게 줄 소리 주문','AI에게 줄 소리 주문','스타일 프롬프트')} <small>${T('내가 고른 것이 영어로 바뀌었어','고른 것이 영어 주문으로 바뀌었어','선택한 내용이 영어 키워드로 정리돼요')}</small></h2>
  ${pbox('소리 주문','','style')}<div data-live="means">${means()}</div>`},
 
@@ -821,6 +823,7 @@ const VIEW=[
  <div class="pbox"><div class="pbox-h"><span class="ptag">가사</span><span class="pto">여기서 바로 고쳐도 돼${T('','','요')}</span><button class="copy" data-copy="lyrics">복사</button></div><textarea data-k="custom" spellcheck="false">${esc(lyrics())}</textarea></div>
  <p class="hint">${T('[Verse]는 이야기 부분, [Chorus]는 후렴이라는 표시야. 지우면 안 돼.','[Verse]는 절, [Chorus]는 후렴 표시야. AI가 이걸 보고 구조를 알아.','대괄호 태그는 AI에게 곡의 구조를 알려 주는 표시예요.')}</p>
  ${pbox('소리 주문','','style')}<div data-live="means">${means()}</div>
+ ${moreHTML()}
  <h2>선생님께 보내기 <small>${T('선생님이 이 주문으로 노래를 만들어 줘','선생님이 이 주문으로 노래를 만들어 줘','선생님이 이 프롬프트로 곡을 생성해 줘요')}</small></h2>
  <div class="send"><input type="text" data-k="nick" aria-label="내 별명" value="${esc(S.nick)}" maxlength="12" placeholder="내 별명 (진짜 이름 말고)" autocomplete="off"><button class="btn" data-act="send">${S.sent?'고쳐서 다시 보내기':'선생님께 보내기'}</button></div>
  <p class="hint">${S.sent?`<span class="sent">${clock(S.sent)}에 보냈어${T('','','요')}.</span> 가사나 소리를 고쳤으면 다시 눌러${T(' 줘',' 줘',' 주세요')}.`:T('별명을 적고 누르면 제목, 가사, 소리 주문이 선생님께 가.','별명을 적고 누르면 제목, 가사, 소리 주문이 선생님께 가.','별명을 적고 누르면 제목, 가사, 스타일 프롬프트가 전달돼요.')}</p>
