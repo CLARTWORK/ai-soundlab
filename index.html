@@ -529,6 +529,11 @@ function parts(){const has=k=>secs().includes(k)?lines(k):[],v1=has('v1'),pre=ha
  return o}
 const lyricsAuto=()=>parts().map(p=>`[${p[0]}]\n${p[2].join('\n')}`).join('\n\n');
 const lyrics=()=>S.custom!=null?S.custom:lyricsAuto();
+/* 가사를 직접 고친 뒤에 줄 쓰기로 돌아와 다시 쓰면, 새로 쓴 줄이 가사가 된다(나중에 쓴 것이 이긴다).
+   직접 고친 칸을 줄 쓰기와 똑같게 되돌렸을 때도 직접 고침 표시를 푼다. */
+const freeCustom=k=>{
+ if(k==='custom'&&S.custom===lyricsAuto())S.custom=null;
+ if(k.startsWith('L.')&&S.custom!=null){S.custom=null;document.querySelector('[data-act="uncustom"]')?.closest('p')?.remove();toast('지금 쓰는 줄로 가사가 바뀌어요.')}};
 const titleNow=()=>S.title.trim()||lines('ch')[0]||'';
 function tags(){const t=[];
  S.genres.forEach(id=>{const G=by(GENRE,id);G&&t.push([G[3],G[2]])});
@@ -942,7 +947,7 @@ document.addEventListener('drop',e=>{if(!TEACH()||!e.target.closest?.('[data-dro
 const oops=()=>{const o=document.getElementById('oops');if(o)o.hidden=false};
 addEventListener('error',oops);addEventListener('unhandledrejection',oops);
 document.addEventListener('input',e=>{if(e.target.dataset?.tl)return;if(e.target.id==='tkey'){tkey=e.target.value;try{sessionStorage.setItem('soundlab-tkey',tkey)}catch(x){}return}
- const k=e.target.dataset?.k;if(!k)return;put(k,e.target.value);store();live();
+ const k=e.target.dataset?.k;if(!k)return;put(k,e.target.value);freeCustom(k);store();live();
  if(k==='about')document.querySelectorAll('.idea').forEach(b=>b.setAttribute('aria-pressed',b.dataset.idea===S.about))});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(t.closest('.menu')&&!d.level)closeMenu();
@@ -959,7 +964,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.pre){applyPre(PRE.find(p=>p.id===d.pre));store();render(1);return toast('아래가 채워졌어요. 마음대로 바꿔 보세요.')}
  if(d.idea){S.about=S.about===d.idea?'':d.idea;store();return render(1)}
  if(d.ex){const [k,i]=d.ex.split('.'),ex=exOf(k,+i);if(S.L[k][i].trim()&&S.L[k][i]!==ex)return toast('이미 쓴 줄이 있어요. 지우고 누르면 예시가 들어가요.');S.L[k][i]=ex;store();render(1);toast('예시를 넣었어요. 내 이야기로 고쳐 보세요.');return}
- if(d.word){if(!lastLine||!document.querySelector(`[data-k="${lastLine}"]`))return toast('먼저 넣고 싶은 줄을 눌러 주세요.');const el=document.querySelector(`[data-k="${lastLine}"]`),p=el.selectionStart??el.value.length,w=(p&&el.value[p-1]!==' '?' ':'')+d.word+(el.value[p]&&el.value[p]!==' '?' ':'');el.value=el.value.slice(0,p)+w+el.value.slice(p);put(lastLine,el.value);store();live();el.focus();el.setSelectionRange(p+w.length,p+w.length);return}
+ if(d.word){if(!lastLine||!document.querySelector(`[data-k="${lastLine}"]`))return toast('먼저 넣고 싶은 줄을 눌러 주세요.');const el=document.querySelector(`[data-k="${lastLine}"]`),p=el.selectionStart??el.value.length,w=(p&&el.value[p-1]!==' '?' ':'')+d.word+(el.value[p]&&el.value[p]!==' '?' ':'');el.value=el.value.slice(0,p)+w+el.value.slice(p);put(lastLine,el.value);freeCustom(lastLine);store();live();el.focus();el.setSelectionRange(p+w.length,p+w.length);return}
  if(d.ttab){ttab=d.ttab;tsel='';return render(1)}
  if(d.tsel){tsel=d.tsel;return render(1)}
  if(d.up){upTo=d.up;const f=document.getElementById('tfile'),k=d.up.split('.')[1];f.accept=k.startsWith('song')?'audio/*,.mp3,.wav,.m4a':'image/*';f.multiple=k==='song'||k==='img';return f.click()}
