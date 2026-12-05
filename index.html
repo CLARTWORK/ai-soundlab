@@ -310,6 +310,8 @@ button.thumb:hover{border-color:var(--accent)}
 .menu h5{margin:4px 8px 6px;font-size:12.5px;font-weight:800;color:var(--ink3)}
 .menu .seg{margin:0 4px 8px}.menu .seg button{flex:1}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
+a.mi{display:block;text-decoration:none;color:inherit}
+.drive{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);font-weight:700;text-decoration:none;color:inherit;background:var(--paper)}
 .mi{text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;font-size:15.5px;font-weight:650}
 .mi:hover{background:var(--bg)}
 /* 보낸 뒤 기다리는 동안 */
@@ -556,6 +558,7 @@ function mvPrompt(){const en=[by(LOOK,S.look)?.[2],by(COLOR,S.color)&&by(COLOR,S
    SEND_URL이 비어 있으면 미리보기: 보낸 주문이 이 브라우저 안에만 저장돼요.
    선생님 화면은 주소 끝에 #teacher 를 붙여서 열어요. */
 // 주소 끝에 ?demo 를 붙이면 연습 모드: 구글로 보내지 않고 이 컴퓨터 안에서만 주고받는다.
+const DRIVE='https://drive.google.com/drive/folders/1YxfuRqUsigmbZYU5ASK0Occ9-ZD-QoDI?usp=sharing';
 const DEMO=new Map(),SEND_URL=new URLSearchParams(location.search).has('demo')?'':'https://script.google.com/macros/s/AKfycbyr8A8vj9-94zl-kHaocsY-fANC8J4qR_UjJX6aZWKXwUsd0ogJo6FioMr6Ep_R7Odq-A/exec',BOX='soundlab-inbox',TEACH=()=>location.hash==='#teacher';
 let INBOX=[],tkey='',tmsg='';
 try{tkey=sessionStorage.getItem('soundlab-tkey')||''}catch(e){}
@@ -888,9 +891,10 @@ function render(keep){
  const G=[['1차시',0,3],['2차시',3,5],['3차시',5,6]];if(S.step>=3&&!MINE)setTimeout(mine,0);
  app.innerHTML=`<header class="top"><div class="top-in"><div class="brand">AI 사운드<i>랩</i></div><span class="spacer"></span>
  <div class="stat" data-live="stat">${stat()}</div>
- <div class="menu-w"><button class="ghost" data-act="menu" aria-expanded="${menu}">더 보기</button>${menu?`<div class="menu"><h5>학교급</h5>${levelSeg()}<button class="mi" data-act="save">내 작업을 파일로 저장</button><button class="mi" data-act="load">저장한 파일 불러오기</button><button class="mi" data-act="reset">처음부터 새로 하기</button><hr><button class="mi" data-act="tgo">선생님 화면</button></div>`:''}</div></div></header>
+ <div class="menu-w"><button class="ghost" data-act="menu" aria-expanded="${menu}">더 보기</button>${menu?`<div class="menu"><h5>학교급</h5>${levelSeg()}<a class="mi" href="${DRIVE}" target="_blank" rel="noopener">우리 반 공유 폴더 열기 ↗</a><button class="mi" data-act="save">내 작업을 파일로 저장</button><button class="mi" data-act="load">저장한 파일 불러오기</button><button class="mi" data-act="reset">처음부터 새로 하기</button><hr><button class="mi" data-act="tgo">선생님 화면</button></div>`:''}</div></div></header>
  <nav class="rail">${G.map(x=>`<span class="grp">${x[0]}</span>`+STEPS.slice(x[1],x[2]).map((t,j)=>{const i=x[1]+j;return `<button class="rs ${S.step===i?'on':''} ${DONE[i]()?'done':''}" data-step="${i}"><span class="n">${i+1}</span><span class="t">${t}</span></button>`}).join('')).join('')}</nav>
  <div class="wrap"><main class="card">${body}</main><div class="side">${S.step===1?bankHTML('out'):''}<aside class="sheet" data-live="sheet" aria-label="내 노래">${sheet()}</aside></div>
+ <p class="foot"><a class="drive" href="${DRIVE}" target="_blank" rel="noopener">📁 우리 반 공유 폴더 열기</a></p>
  <p class="foot">AI 사운드랩 · 선생님께는 별명, 제목, 가사, 소리·그림 주문만 전달돼요 · 노래와 그림은 선생님이 AI로 만들어요</p></div>
  <div class="nav"><div class="nav-in"><button class="btn line" data-act="prev" ${S.step?'':'disabled style="opacity:.3"'}>이전</button><span class="next">${S.step<5?'다음: '+STEPS[S.step+1]:'다 만들었어요!'}</span>${S.step<5?'<button class="btn" data-act="next">다음</button>':''}</div></div>
  ${showAlbum?`<div class="albumfull" role="dialog" aria-label="내 앨범"><div class="full-h"><button class="ghost" data-act="albumsave">그림으로 저장</button><button class="ghost" data-act="albumclose">닫기</button></div><div data-live="album">${album()}</div></div>`:''}`;
